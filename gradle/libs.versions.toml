@@ -2,7 +2,7 @@
 quarkus-platform = "3.37.0"
 kotlin = "2.4.0"
 jimmer = "0.10.12"
-quarkus-jimmer = "0.1-preview"
+quarkus-jimmer = "1.5.2"
 testcontainers = "2.0.5"
 
 [libraries]
@@ -21,7 +21,7 @@ quarkus-smallrye-health = { group = "io.quarkus", name = "quarkus-smallrye-healt
 jimmer-core-kotlin = { group = "org.babyfish.jimmer", name = "jimmer-core-kotlin", version.ref = "jimmer" }
 jimmer-sql-kotlin = { group = "org.babyfish.jimmer", name = "jimmer-sql-kotlin", version.ref = "jimmer" }
 jimmer-ksp = { group = "org.babyfish.jimmer", name = "jimmer-ksp", version.ref = "jimmer" }
-quarkus-jimmer = { group = "io.github.flynndi", name = "quarkus-jimmer", version.ref = "quarkus-jimmer" }
+quarkus-jimmer = { group = "com.github.sleepkqq.quarkus-jimmer-extension", name = "quarkus-jimmer", version.ref = "quarkus-jimmer" }
 
 # Database
 quarkus-jdbc-postgresql = { group = "io.quarkus", name = "quarkus-jdbc-postgresql" }
