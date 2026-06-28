@@ -1,56 +1,89 @@
-name: Native Build & Push
+name: Build & Push
 
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag (e.g v1.0.0)"
+        required: true
+        default: v1.0.0
+      build_mode:
+        description: "Build mode"
+        required: true
+        type: choice
+        options:
+          - jvm
+          - native
+        default: jvm
+      run_tests:
+        description: "Run tests before push (JVM only)"
+        required: false
+        default: false
+        type: boolean
 
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
+  IMAGE_TAG: ${{ github.event.inputs.image_tag }}-${{ github.event.inputs.build_mode }}-${{ github.sha }}
 
 jobs:
-  native-build:
+  build:
+    name: Build & Push Image
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
 
     steps:
-      - name: Checkout
+      - name: Checkout source code
         uses: actions/checkout@v7
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+
+      - name: Build (JVM)
+        if: ${{ inputs.build_mode == 'jvm' && inputs.run_tests }}
+        run: |
+          ./gradlew :quarkus-jimmer-example-service:build \
+            -Dquarkus.package.jar.type=uber-jar \
+            --parallel --build-cache
+
+      - name: Build (JVM, skip tests)
+        if: ${{ inputs.build_mode == 'jvm' && !inputs.run_tests }}
+        run: |
+          ./gradlew :quarkus-jimmer-example-service:build \
+            -Dquarkus.package.jar.type=uber-jar \
+            --parallel --build-cache -x test
+
+      - name: Build native executable
+        if: ${{ inputs.build_mode == 'native' }}
+        run: |
+          ./gradlew :quarkus-jimmer-example-service:build \
+            -Dquarkus.native.enabled=true \
+            -Dquarkus.package.jar.enabled=false \
+            -Dquarkus.native.container-build=true \
+            -x test
 
       - name: Log in to GitHub Container Registry
-        if: github.event_name != 'pull_request'
         uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract metadata
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=ref,event=branch
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=sha,prefix=
-
-      - name: Build and push native image
+      - name: Build and push Docker image
         uses: docker/build-push-action@v7
         with:
-          context: .
-          file: Dockerfile.native
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          context: quarkus-jimmer-example-service/build
+          file: Dockerfile.${{ inputs.build_mode == 'native' && 'native' || 'jvm' }}
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ inputs.build_mode }}-latest
