@@ -6,7 +6,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer
 class PostgresTestResource : QuarkusTestResourceLifecycleManager {
 
 	companion object {
-		private val postgres = PostgreSQLContainer("postgres:16.2")
+		private val postgres = PostgreSQLContainer("postgres:18.4-alpine")
 			.withDatabaseName("quarkus_jimmer_test")
 			.withUsername("test")
 			.withPassword("test")

@@ -1,12 +1,12 @@
 # Quarkus + Jimmer Example
 
-A modern REST API example built with [Quarkus](https://quarkus.io/), [Jimmer ORM](https://babyfish-ct.github.io/jimmer-doc/), and [quarkus-jimmer-extension](https://github.com/flynndi/quarkus-jimmer-extension) in Kotlin.
+A modern REST API example built with [Quarkus](https://quarkus.io/), [Jimmer ORM](https://babyfish-ct.github.io/jimmer-doc/), and [quarkus-jimmer-extension](https://github.com/sleepkqq/quarkus-jimmer-extension) in Kotlin.
 
 ## Tech Stack
 
-- **Quarkus 3.32.3** with virtual threads
-- **Jimmer ORM 0.9.120** with KSP code generation
-- **Kotlin 2.3.20**
+- **Quarkus 3.37.0** with virtual threads
+- **Jimmer ORM 0.10.12** with KSP code generation
+- **Kotlin 2.4.0**
 - **PostgreSQL** with Liquibase migrations
 - **GraalVM native image** support
 - **Testcontainers** for integration tests
@@ -40,7 +40,7 @@ docker run -d --name postgres -p 5432:5432 \
   -e POSTGRES_DB=quarkus_jimmer \
   -e POSTGRES_USER=postgres \
   -e POSTGRES_PASSWORD=postgres \
-  postgres:16.2
+  postgres:18.4-alpine
 ```
 
 ### Run in dev mode
@@ -55,11 +55,38 @@ docker run -d --name postgres -p 5432:5432 \
 ./gradlew test
 ```
 
-### Build native image
+### Build container images
+
+The Dockerfiles are runtime-only: they copy a prebuilt artifact from
+`quarkus-jimmer-example-service/build/`, so build the application first, then the image.
+
+JVM (uber-jar):
 
 ```bash
-docker build -f Dockerfile.native -t quarkus-jimmer-example:native .
+./gradlew :quarkus-jimmer-example-service:build \
+  -Dquarkus.package.jar.type=uber-jar -x test
+docker build -f Dockerfile.jvm -t quarkus-jimmer-example:jvm \
+  quarkus-jimmer-example-service/build
 ```
+
+Native executable (GraalVM via Mandrel container):
+
+```bash
+./gradlew :quarkus-jimmer-example-service:build \
+  -Dquarkus.native.enabled=true \
+  -Dquarkus.package.jar.enabled=false \
+  -Dquarkus.native.container-build=true \
+  -x test
+docker build -f Dockerfile.native -t quarkus-jimmer-example:native \
+  quarkus-jimmer-example-service/build
+```
+
+## CI
+
+The `Build & Push` workflow (`.github/workflows/native-build.yml`) runs **manually only**
+(`workflow_dispatch`). It builds the JVM or native image, then pushes it to
+`ghcr.io/<owner>/<repo>`. Inputs: image tag, build mode (`jvm` / `native`),
+and an optional test run for the JVM mode.
 
 ## API Endpoints
 
