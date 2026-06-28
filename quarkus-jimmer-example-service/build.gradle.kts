@@ -20,6 +20,8 @@ dependencies {
     implementation(libs.quarkus.jdbc.postgresql)
     implementation(libs.quarkus.liquibase)
 
+    implementation(libs.caffeine)
+
     testImplementation(libs.quarkus.junit5)
     testImplementation(libs.rest.assured)
     testImplementation(libs.testcontainers)

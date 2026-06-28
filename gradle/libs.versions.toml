@@ -23,6 +23,9 @@ jimmer-sql-kotlin = { group = "org.babyfish.jimmer", name = "jimmer-sql-kotlin",
 jimmer-ksp = { group = "org.babyfish.jimmer", name = "jimmer-ksp", version.ref = "jimmer" }
 quarkus-jimmer = { group = "com.github.sleepkqq.quarkus-jimmer-extension", name = "quarkus-jimmer", version.ref = "quarkus-jimmer" }
 
+# Cache
+caffeine = { group = "com.github.ben-manes.caffeine", name = "caffeine" }
+
 # Database
 quarkus-jdbc-postgresql = { group = "io.quarkus", name = "quarkus-jdbc-postgresql" }
 quarkus-liquibase = { group = "io.quarkus", name = "quarkus-liquibase" }
