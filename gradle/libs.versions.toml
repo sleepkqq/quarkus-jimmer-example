@@ -1,8 +1,8 @@
 [versions]
-quarkus-platform = "3.37.0"
+quarkus-platform = "3.37.1"
 kotlin = "2.4.0"
 jimmer = "0.10.12"
-quarkus-jimmer = "1.5.2"
+quarkus-jimmer = "1.5.8"
 testcontainers = "2.0.5"
 
 [libraries]
