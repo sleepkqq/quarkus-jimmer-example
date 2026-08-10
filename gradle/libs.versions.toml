@@ -1,7 +1,7 @@
 [versions]
-quarkus-platform = "3.37.0"
-kotlin = "2.4.0"
-jimmer = "0.10.12"
+quarkus-platform = "3.38.1"
+kotlin = "2.4.10"
+jimmer = "0.11.6"
 quarkus-jimmer = "1.5.2"
 testcontainers = "2.0.5"
 
@@ -41,4 +41,4 @@ testcontainers-postgresql = { group = "org.testcontainers", name = "testcontaine
 quarkus = { id = "io.quarkus", version.ref = "quarkus-platform" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-allopen = { id = "org.jetbrains.kotlin.plugin.allopen", version.ref = "kotlin" }
-ksp = { id = "com.google.devtools.ksp", version = "2.3.9" }
+ksp = { id = "com.google.devtools.ksp", version = "2.3.11" }
